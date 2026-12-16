@@ -2042,7 +2042,7 @@ function tMas(P,i,sl){const m=P.c.como;const n=m.mas.length,ws=(P.ws||[]).filter
 function sonido(k,sr){const D={pop:.16,bien:.95,mal:.46,tic:.05}[k],n=Math.round(D*sr),o=new Float32Array(n),W2=6.28318;let f=0,g=0;for(let i=0;i<n;i++){const t=i/sr;let v=0;
     if(k=='pop'){const q=Math.min(1,t/.075);f+=(330+620*q*q)/sr;v=Math.sin(W2*f)*Math.min(1,t/.004)*Math.exp(-Math.max(0,t-.035)*34)}
     if(k=='bien'){const b=(f0,t0)=>{const u=t-t0;return u<0?0:Math.min(1,u/.003)*(Math.sin(W2*f0*u)*Math.exp(-u*5.5)+.35*Math.sin(W2*f0*2.76*u)*Math.exp(-u*11)+.18*Math.sin(W2*f0*5.4*u)*Math.exp(-u*20))};v=.62*(b(1046.5,0)+b(1568,.11))}
-    if(k=='mal'){const b=(f0,t0,d)=>{const u=t-t0;if(u<0||u>d)return 0;let z=0;for(let h=1;h<8;h+=2)z+=Math.sin(W2*f0*h*u)/h;return z*Math.min(1,u/.008,(d-u)/.03)};v=.8*(b(185,0,.16)+b(139,.2,.25))}
+    if(k=='mal'){const b=(f0,t0,d)=>{const u=t-t0;if(u<0||u>d)return 0;let z=0;for(let h=1;h<12;h+=2)z+=Math.sin(W2*f0*h*u)/h;return z*Math.min(1,u/.008,(d-u)/.03)};v=.8*(b(330,0,.15)+b(247,.19,.26))}
     if(k=='tic')v=Math.sin(W2*1900*t)*Math.exp(-t*130)*Math.min(1,t/.001);o[i]=v*Math.min(1,(n-i)/(.01*sr))}return o}
 /* que suena y cuando: los mismos tiempos de lo que aparece en pantalla */
 function eventos(P){const o=[],{tipo,c,u,T}=P,add=(t,k,v=1)=>o.push({t,k,v});u.forEach((q,i)=>{const a=T[i],sl=(T[i+1]??P.dur)-a,m=c[tipo];
@@ -2056,7 +2056,7 @@ function eventos(P){const o=[],{tipo,c,u,T}=P,add=(t,k,v=1)=>o.push({t,k,v});u.f
   const R={tic:0,pop:1,mal:2,bien:2};o.sort((p,q)=>p.t-q.t);const f=[];for(const e of o){const p=f.at(-1);if(p&&e.k!='tic'&&p.k!='tic'&&e.t-p.t<.4){if(R[e.k]>R[p.k])f[f.length-1]=e;continue}f.push(e)}
   const Lg={pop:.11,bien:.4,mal:.44,tic:.03},S=P.an?.sil||[];for(const e of f){if(e.k=='tic'||!P.an)continue;let m=null,md=.3;for(const z of S){if(z.d<.09)continue;const t=cl(e.t,z.a+.01,Math.max(z.a+.01,z.b-Lg[e.k])),d=Math.abs(t-e.t);if(d<md){md=d;m={t,z}}}if(e.t<P.an.ini-.02)continue;if(m)e.t=m.t;else{e.v*=.5;e.voz=1}}return f.filter(e=>e.t>=0&&e.t<P.dur-.1)}
 const FXN={suave:[1,'Suaves'],fuerte:[1.8,'Más fuertes'],no:[0,'Sin efectos']};
-function conFx(ctx,v,P,niv){const sr=v.sampleRate,o=ctx.createBuffer(v.numberOfChannels,v.length,sr),B={},G={pop:.62,bien:.42,mal:.42,tic:.26},ev=eventos(P);for(let c=0;c<v.numberOfChannels;c++){const d=o.getChannelData(c);d.set(v.getChannelData(c));for(const e of ev){const b=B[e.k]??=sonido(e.k,sr),g=P.an.al*G[e.k]*e.v*niv,n0=Math.round(e.t*sr);for(let i=0;i<b.length&&n0+i<d.length;i++)d[n0+i]+=b[i]*g}}return o}
+function conFx(ctx,v,P,niv){const sr=v.sampleRate,o=ctx.createBuffer(v.numberOfChannels,v.length,sr),B={},G={pop:.62,bien:.42,mal:.8,tic:.26},ev=eventos(P);for(let c=0;c<v.numberOfChannels;c++){const d=o.getChannelData(c);d.set(v.getChannelData(c));for(const e of ev){const b=B[e.k]??=sonido(e.k,sr),g=P.an.al*G[e.k]*e.v*niv,n0=Math.round(e.t*sr);for(let i=0;i<b.length&&n0+i<d.length;i++)d[n0+i]+=b[i]*g}}return o}
 function escena(x,P,i,lt,sl,z){const{tipo,c,im}=P,q=P.u[i],C=W/2,Y=f=>z.a+f*(z.b-z.a),tit=(t,col='#fff',mx=74)=>bloque(x,t,C,Y(.08),900,110,mx,col);
   if(tipo=='como'){const m=c.como,wd=m.w||m.bien;
     if(q.k=='hook'){const nS=cuenta(m.sit),tq=tp(P,i,nS),pa=pausaHook(P,i)-P.T[i],ctx=m.ctx&&m.cl,g=ctx?{a:m.ctx+'…',k:m.cl,d:m.cs||''}:parte(m.sit)||{a:'',k:m.sit.replace(/\.$/,''),d:''},tk=ctx?tp(P,i,cuenta(m.ctx)):g.a?tp(P,i,g.n):0;
@@ -2159,11 +2159,11 @@ window.Estudio={abre,eventos,sonido,pega,ubica,compacta,palabras,deU,guion,sincr
 <script>
 {const $=q=>document.querySelector(q),LK='https://calendar.app.google/7LK8xyBrkMo3evBE6',N={como:'¿Cómo lo dices?',pod:'Mini podcast',idi:'Expresión del día',voc:'Vocabulario'};
 const tst=t=>{const s=document.createElement('span');s.textContent=t;$('#tst').replaceChildren(s);clearTimeout(tst.t);tst.t=setTimeout(()=>$('#tst').replaceChildren(),4000)};
-const cap=(k,c)=>(({como:c.como?.h,idi:c.idi?.h,pod:'¿Cuánto entiendes sin leer el texto?',voc:'¿Cuántas de estas 6 sabías decir en inglés?'})[k]||'')+'\n\nHaz tu diagnóstico gratis de 25 minutos conmigo. Comenta DIAGNÓSTICO o reserva aquí:\n'+LK;
+const cap=(k,c)=>(({como:c.como?.h,idi:c.idi?.h,pod:'¿Cuánto entiendes sin leer el texto?',voc:'¿Cuántas de estas 6 sabías decir en inglés?'})[k]||'')+`\n\nComenta DIAGNÓSTICO y evalúo tu inglés gratis. Solo hago 10 por semana.\n\nEn Instagram: link en la bio.\nEn Facebook: reserva aquí 👉 ${LK}\n\n#aprenderingles #ingles #inglesonline #inglesfacil #learnenglish`;
 async function lee(){const h=location.hash.slice(1);if(!h)return null;try{const b=Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const t=h[0]=='z'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);const o=JSON.parse(t);return o&&o.c&&/^\d{4}-\d\d-\d\d$/.test(o.d)?o:null}catch(e){console.error(e);return null}}
 async function va(){document.getElementById('est')?.remove();const o=await lee();if(!o){$('#sub').textContent='Abre esta página desde tu juego: en Contenido, toca "Grabar y crear video" en la pieza que quieras.';$('#li').replaceChildren();return}
   $('#sub').textContent='Piezas del '+o.d.split('-').reverse().join('/')+'. Tu voz y tus videos se quedan en este equipo.';
-  const abre=k=>Estudio.abre(k,o.d,o.c,{mic:true,caption:async()=>{try{await navigator.clipboard.writeText(cap(k,o.c));tst('Caption copiado con tu link')}catch{tst('El navegador no dejó copiar')}}});
+  const abre=k=>Estudio.abre(k,o.d,o.c,{mic:true,caption:async()=>{try{await navigator.clipboard.writeText(cap(k,o.c));tst('Caption copiado con links y hashtags')}catch{tst('El navegador no dejó copiar')}}});
   $('#li').replaceChildren(...Object.keys(N).filter(k=>o.c[k]).map(k=>{const d=document.createElement('div');d.className='p row sp';const a=document.createElement('div'),t=document.createElement('h3'),s=document.createElement('p'),b=document.createElement('button');a.style.flex='1';t.textContent=N[k];s.className='s';s.textContent={como:o.c.como?.bien,pod:o.c.pod?.t,idi:o.c.idi?.e,voc:o.c.voc?.t}[k];a.append(t,s);b.textContent='Grabar';b.onclick=()=>abre(k);d.append(a,b);return d}));
   if(N[o.k]&&o.c[o.k])abre(o.k)}
 addEventListener('hashchange',va);va()}
